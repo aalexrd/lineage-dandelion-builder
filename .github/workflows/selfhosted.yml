@@ -34,30 +34,38 @@ on:
       BUILD_DIFFERENT_ROM:
         description: "Command to initialize a different 'repo' project:"
         required: false
-        default: "echo 'Build Starting!'"
+        default: "repo init -u https://github.com/LineageOS/android.git -b lineage-19.1 --git-lfs --depth=1"
       REMOVALS:
         description: "Folders to be removed before syncing:"
         required: false
+        default: ".repo"
       LOCAL_MANIFEST:
         description: "Personal local manifest [repository or raw]:"
         required: true
-        default: 'https://github.com/sounddrill31/local_manifests_oxygen'
+        default: 'https://github.com/aalexrd/lineage-dandelion'
       LOCAL_MANIFEST_BRANCH:
         description: "Personal local manifest's branch:"
         required: false
-        default: 'lineage-21-qpr3'
+        default: 'lineage-19.1'
       DEVICE_NAME:
         description: "Device's codename:"
         required: true
-        default: "oxygen"
+        default: "dandelion"
       PRODUCT_NAME:
         description: "Product to build:"
         required: true
-        default: "oxygen"
+        default: "lineage_dandelion"
       BUILD_COMMAND:
         description: 'Command to be used for compiling:'
         required: true
-        default: 'mka bacon'
+        default: >-
+          rm -rf /tmp/dandelion-build /tmp/dandelion-miui.zip &&
+          curl -fL --retry 5 --retry-delay 5
+          https://cdnorg.d.miui.com/V12.5.16.0.RCZMIXM/miui_DANDELIONC3L2Global_V12.5.16.0.RCZMIXM_e004d17bcd_11.0.zip
+          -o /tmp/dandelion-miui.zip &&
+          printf '%s  %s\n' e004d17bcd31d56b32b9e3c55f2f35d8 /tmp/dandelion-miui.zip | md5sum --check --status &&
+          git clone --depth=1 --branch lineage-19.1 https://github.com/aalexrd/lineage-dandelion.git /tmp/dandelion-build &&
+          BUILD_JOBS=4 SECURE_ADB=1 KEYS=/tmp/no-private-signing-keys bash /tmp/dandelion-build/build.sh /tmp/dandelion-miui.zip
       BUILD_TYPE:
         description: 'Type of build:'
         required: true
@@ -70,7 +78,7 @@ on:
       CLEAN_BUILD:
         description: 'Build with a clean workspace?'
         required: true
-        default: 'no'
+        default: 'yes'
         type: choice
         options: 
         - 'yes'
